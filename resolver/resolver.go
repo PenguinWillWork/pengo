@@ -25,7 +25,7 @@ func Resolve(host string) (resolvedIp string, err error) {
 	if err != nil {
 		return "", fmt.Errorf("connect to pengo dns server: %w", err)
 	}
-	defer dnsConn.Close();
+	defer dnsConn.Close()
 
 	dnsConn.Write([]byte(bareHost + "\n"))
 	response, err := io.ReadAll(dnsConn)

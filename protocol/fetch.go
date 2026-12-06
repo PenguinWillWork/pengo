@@ -6,31 +6,39 @@ import (
 	"pengo/resolver"
 )
 
-func Fetch(method string, host string, reqPath string, headers []string) (Response, error) {
-	response, err := makeRequest(method, host, reqPath, headers)
+func Fetch(request Request) (Response, error) {
+	response, err := makeRequest(Request{
+		Method:      request.Method,
+		Host:        request.Host,
+		RequestPath: request.RequestPath,
+		Headers:     request.Headers,
+	})
 	if err != nil {
-		return Response{}, err;
+		return Response{}, err
 	}
-	return response, nil;
+	return response, nil
 }
 
-
-
-func makeRequest(method string, host string, request string, headers []string) (Response, error) {
-	resolvedIp, err := resolver.Resolve(host);
+func makeRequest(request Request) (Response, error) {
+	resolvedIp, err := resolver.Resolve(request.Host)
 	if err != nil {
-		return Response{}, err;
+		return Response{}, err
 	}
 	connection, err := net.Dial("tcp", resolvedIp)
 	if err != nil {
-		return Response{}, err;
+		return Response{}, err
 	}
-	formedRequest := FormRequest(method, host, headers, request)
-	connection.Write(formedRequest);
-	response, err := io.ReadAll(connection);
-	parsedResponse, err := ParseResponse(string(response));
+	formedRequest := FormRequest(Request{
+		Method:      request.Method,
+		Host:        request.Host,
+		RequestPath: request.RequestPath,
+		Headers:     request.Headers,
+	})
+	connection.Write(formedRequest)
+	response, err := io.ReadAll(connection)
+	parsedResponse, err := ParseResponse(string(response))
 	if err != nil {
-		return Response{}, err;
+		return Response{}, err
 	}
-	return parsedResponse, nil;
+	return parsedResponse, nil
 }

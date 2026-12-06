@@ -37,7 +37,7 @@ func getTitle(response protocol.Response) string {
 		if string(tokenTag) == "title" {
 			titleNext := tokenizer.Next()
 			if titleNext == html.TextToken {
-				titleText := tokenizer.Text()				
+				titleText := tokenizer.Text()
 				return string(titleText)
 			}
 		}
@@ -55,7 +55,7 @@ func (h PengoHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Write(connectionErrorPage)
 		return
 	}
-	
+
 	if isNavigationRequest(r) {
 		//trigger an event to get navigated data in frontend
 		h.app.emitNavigated(requestUri, getTitle(response))

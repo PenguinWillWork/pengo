@@ -8,29 +8,38 @@ import (
 )
 
 type Request struct {
-	Version string
-	Method string
+	Version     string
+	Method      string
 	RequestPath string
-	Host string
-	Headers *[]string
+	Host        string
+	Headers     *[]string
+
+	Auth PebbleAuth
 }
 
-//PENGO/1.0 fetch / welcome
-//pebblepublickey: abc123
-//pebbletimestamp: 1234567890
-//pebblenonce: 123456
-//pebblesignature: def456
-func FormRequest(method string, host string, headers []string, requestPath string) []byte {
+type PebbleAuth struct {
+	PublicKey string
+	Timestamp int64
+	Nonce     string
+	Signature string
+}
+
+// PENGO/1.0 fetch / welcome
+// pebblepublickey: abc123
+// pebbletimestamp: 1234567890
+// pebblenonce: 123456
+// pebblesignature: def456
+func FormRequest(request Request) []byte {
 	version := "PENGO/1.0"
-	request := version + " " + method + " " + host + " "  + requestPath + "\n"
-	if len(headers) > 0 {
-		for _, h := range headers {
+	requestStr := version + " " + request.Method + " " + request.Host + " " + request.RequestPath + "\n"
+	if len(*request.Headers) > 0 {
+		for _, h := range *request.Headers {
 			strings.TrimSpace(h)
 		}
-		request += strings.Join(headers, "\n") + "\n"
+		requestStr += strings.Join(*request.Headers, "\n") + "\n"
 	}
-	request += "\n"
-	return []byte(request)
+	requestStr += "\n"
+	return []byte(requestStr)
 }
 
 func ParseRequest(reader *bufio.Reader) (Request, error) {
@@ -46,10 +55,10 @@ func ParseRequest(reader *bufio.Reader) (Request, error) {
 	parsedRequest.Method = splitMainLine[1]
 	parsedRequest.Host = splitMainLine[2]
 
-	if !strings.Contains(parsedRequest.Version,"PENGO") || parsedRequest.Method == "" || parsedRequest.RequestPath == "" || parsedRequest.Host == "" {
+	if !strings.Contains(parsedRequest.Version, "PENGO") || parsedRequest.Method == "" || parsedRequest.RequestPath == "" || parsedRequest.Host == "" {
 		return Request{}, errors.New("The request we got from the client is malformed")
 	}
-	headers := splitRequest[1:len(splitRequest)-2]
+	headers := splitRequest[1 : len(splitRequest)-2]
 	parsedRequest.Headers = &headers
 	return parsedRequest, nil
 }
@@ -58,7 +67,6 @@ func readRequestInput(reader *bufio.Reader) string {
 	var request strings.Builder
 	for {
 		line, err := reader.ReadString('\n')
-
 
 		if err != nil {
 			return ""

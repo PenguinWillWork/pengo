@@ -7,17 +7,17 @@ import (
 )
 
 type Response struct {
-	Version string
-	Status string
+	Version       string
+	Status        string
 	ContentLength int
-	ContentType string
-	Body  []byte
+	ContentType   string
+	Body          []byte
 }
 
 const (
-	StatusOK = "200 OKY"
-	StatusBadRequest = "400 SERVER CANNOT UNDERSTAND YOUR REQUEST"
-	StatusNotFound = "404 CONTENT NOT FOUND"
+	StatusOK                  = "200 OKY"
+	StatusBadRequest          = "400 SERVER CANNOT UNDERSTAND YOUR REQUEST"
+	StatusNotFound            = "404 CONTENT NOT FOUND"
 	StatusInternalServerError = "500 SERVER DID SOMETHING WRONG"
 )
 
@@ -26,33 +26,33 @@ func MakeResponse(status string, contentType string, body []byte) []byte {
 	proto := "PENGO/0.1"
 	contentLength := len(body)
 	header := proto + "\n" + status + "\n" +
-      "Content-Length:" + strconv.Itoa(contentLength) + "\n" + "Content-Type:" + contentType + "\n\n"
+		"Content-Length:" + strconv.Itoa(contentLength) + "\n" + "Content-Type:" + contentType + "\n\n"
 	return append([]byte(header), body...)
 }
 
 func ParseResponse(response string) (parsedResponse Response, err error) {
 	//separating head from the body
-	head, body, found := strings.Cut(response, "\n\n");
+	head, body, found := strings.Cut(response, "\n\n")
 
 	//if not found -> error
 	if !found {
 		return Response{}, errors.New("The response that we got from the host is malformed: no header to body separator")
 	}
 	//chopping the headers
-	headers := strings.Split(head, "\n");
+	headers := strings.Split(head, "\n")
 	//if it ends up having less headers than needed (should at least have version, status, length lines) -> error
 	if len(headers) < 3 {
 		return Response{}, errors.New("The response that we got from the host is malformed: some headers are missing")
 	}
 	//first two lines are by default version and status
-	parsedResponse.Version = headers[0];
-	parsedResponse.Status = headers[1];
+	parsedResponse.Version = headers[0]
+	parsedResponse.Status = headers[1]
 	for i, h := range headers {
 		//skip first 2 hearders - already asigned
 		if i < 2 {
-			continue;
+			continue
 		}
-		header, value, found := strings.Cut(h, ":");
+		header, value, found := strings.Cut(h, ":")
 		if !found {
 			return Response{}, errors.New("The response that we got from the host is malformed: some headers are missing")
 		}
@@ -65,12 +65,12 @@ func ParseResponse(response string) (parsedResponse Response, err error) {
 			parsedResponse.ContentLength = length
 		case "Content-Type":
 			parsedResponse.ContentType = value
-		
+
 		}
 	}
 	if len(body) < parsedResponse.ContentLength {
 		return Response{}, errors.New("truncated body: fewer bytes thanContent-Length promised")
 	}
 	parsedResponse.Body = []byte(body)
-	return parsedResponse, nil;
+	return parsedResponse, nil
 }
