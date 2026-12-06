@@ -6,12 +6,22 @@ import (
 	"strings"
 )
 
+type IsAuthRequired string
+
+const (
+	AuthRequired    IsAuthRequired = "yes"
+	AuthOptional    IsAuthRequired = "optional"
+	AuthNotRequired IsAuthRequired = "no"
+)
+
 type Response struct {
 	Version       string
 	Status        string
 	ContentLength int
 	ContentType   string
 	Body          []byte
+
+	PebbleAuth IsAuthRequired
 }
 
 const (

@@ -14,7 +14,7 @@ type Request struct {
 	Host        string
 	Headers     *[]string
 
-	Auth PebbleAuth
+	Auth *PebbleAuth
 }
 
 type PebbleAuth struct {
